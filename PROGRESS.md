@@ -854,12 +854,13 @@ Informe: `analisis/analisis-nutricional-becook.md` (biblioteca del proyecto). Te
 | Migración | `20261019120000_nutrition_plans` (tabla nueva con RLS) en preview y producción |
 | PR | [#31](https://github.com/Sikorsky1/beCook/pull/31) (primera versión, sustituida) y [#32](https://github.com/Sikorsky1/beCook/pull/32) |
 
-## Auditoría de diciembre: quick wins (2026-12-22)
+## Auditoría de diciembre: quick wins (2026-12-22, PR #38)
 | Elemento | Resultado |
 |---|---|
 | Dependencias | next y eslint-config-next 16.3.8→16.5.3 y transitivas: `npm audit` de 6 avisos (2 críticos) a 0 |
 | JavaScript | El catálogo de recetas ya no llega a todas las páginas: Entrar 373→329 kB, Semana 439→365 kB, Perfil 386→341 kB (gzip). En Semana llega después de pintar (resumen y «Otra idea»). `tests/client-bundle.test.cjs` evita que vuelva |
 | Fuentes | Geist Mono deja de precargarse (3→2 fuentes) |
+| Región | Funciones de Vercel en Dublín (`dub1`), junto a Supabase; antes en Washington (`iad1`) |
 | Seguridad | Cabeceras (CSP mínima, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy); sin `x-powered-by` |
 | App instalable | `manifest.webmanifest`, icono de iOS y título propio en cada página |
 | Base de datos | RLS de week_days, shopping_lists y shopping_items con `(SELECT auth.uid())`; `rls_auto_enable()` ya no se puede llamar desde la API; `search_path` fijo en `set_updated_at()` |
@@ -943,7 +944,7 @@ Informe: `analisis/analisis-nutricional-becook.md` (biblioteca del proyecto). Te
 | week_daily_meals (`20261019090000`) | ✅ | ✅ 20261019101358 | ✅ 20261019102725 (tras backup completo en ~/Backups/becook/2026-10-19-desayunos) |
 | nutrition_plans (`20261019120000`) | ✅ | ✅ 20261019114214 | ✅ 20261019114815 (tras backup completo en ~/Backups/becook/2026-10-19-plan-nutricionista) |
 | profiles_training_weekdays (`20261020090000`) | ✅ | ✅ 20261019204243 | ✅ 20261019211827 (tras backup completo en ~/Backups/becook/2026-10-19-dias-entreno) |
-| rls_initplan_and_function_hardening (`20261222090000`) | ✅ | ✅ 20261222130149 | ⏳ |
+| rls_initplan_and_function_hardening (`20261222090000`) | ✅ | ✅ 20261222130149 | ✅ 20261222130802 |
 
 ## Decisiones
 | # | Decisión | Fecha |
