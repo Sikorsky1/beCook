@@ -49,9 +49,11 @@ test("keepalive: one read of the public catalogue, no data in the answer, cached
   assert.equal(calls.length, 1);
   assert.equal(calls[0].method, "GET");
   assert.match(calls[0].url, /\/rest\/v1\/recipes\?select=id&limit=1$/);
-  const {crons} = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const {crons, regions} = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
   assert.deepEqual(crons.map((cron) => cron.path), ["/api/keepalive"]);
   assert.match(crons[0].schedule, /^\d+ \d+ \* \* \*$/, "once a day (Hobby plan)");
+  // Supabase production is in eu-west-1 (Dublin): the functions run next to it, not in Washington.
+  assert.deepEqual(regions, ["dub1"]);
 });
 
 test("keepalive: the database does not answer -> 503, never cached", async () => {
