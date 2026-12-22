@@ -1,4 +1,3 @@
-import catalog from "@/data/nutritionist-recipes.json";
 import { supermarketCategoryLabels, type SupermarketCategory } from "@/lib/shoppingList";
 
 // Dish cards (C2, roadmap step 17). A week slot may point to one immutable version of a card
@@ -172,19 +171,6 @@ export function validateRecipeCardContent(
       possibleAllergens: recipeAllergens.filter((allergen) => (possibleAllergens as unknown[]).includes(allergen)),
     },
   };
-}
-
-// Catalogue identities (the nutritionist's 27 recipes, ids «nutri-…», in src/data/nutritionist-recipes.json):
-// the same rows the migration inserts into public.recipes with origin «catalog». Exact title match
-// only. The other catalogue recipes (titles taken from recipe websites) have no identity yet.
-export const catalogIdentityRecipes = catalog.recipes.filter((recipe) => recipe.id.startsWith("nutri-"));
-export type CatalogRecipeIdentity = { catalogKey: string; title: string; meal: "lunch" | "dinner" };
-
-export function findCatalogRecipeIdentity(title: string): CatalogRecipeIdentity | null {
-  const key = recipeTitleKey(title);
-  if (!key) return null;
-  const recipe = catalogIdentityRecipes.find((candidate) => recipeTitleKey(candidate.name) === key);
-  return recipe ? { catalogKey: recipe.id, title: recipe.name, meal: recipe.slot === "dinner" ? "dinner" : "lunch" } : null;
 }
 
 // Strict JSON schema of an estimated card for the AI (one dish). Units and quantities may be null

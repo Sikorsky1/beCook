@@ -15,9 +15,23 @@ export function assertNoOpenAIBaseUrlOnVercel(env: Record<string, string | undef
 
 assertNoOpenAIBaseUrlOnVercel();
 
+// Nobody may frame beCook (clickjacking on «Eliminar mi cuenta»), content types are never guessed and
+// other sites only see the origin. The CSP has no script-src on purpose: Next's inline scripts and
+// Google's sign-in need nonces and a list of hosts first.
+export const securityHeaders = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
 };
 
 export default nextConfig;

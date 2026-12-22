@@ -14,14 +14,13 @@ import { getIsoWeekStorageId } from "@/lib/isoWeek";
 import { parseLeftover } from "@/lib/menu-generation/leftovers";
 import { loadCatalogRecipe } from "@/lib/recipes/catalogRecipeCards";
 import {
-  findCatalogRecipeIdentity,
   parseRecipeCard,
   recipeTitleKey,
   sameDishTitle,
-  type CatalogRecipeIdentity,
   type RecipeCard,
   type RecipeCardContent,
 } from "@/lib/recipes/card";
+import { findCatalogRecipeIdentity, type CatalogRecipeIdentity } from "@/lib/recipes/catalogIdentity";
 import {
   checkDish,
   hasFoodRestrictions,

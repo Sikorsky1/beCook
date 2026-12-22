@@ -5,6 +5,11 @@
 objetivo es actividad periódica, no una garantía de que Supabase nunca pause un
 proyecto. El schedule se activa cuando el archivo llega a la rama por defecto.
 
+GitHub desactiva los workflows programados de un repositorio público tras 60 días sin
+commits (avisa antes por email). Se reactivan en Actions → workflow → **Enable workflow**.
+Respaldo solo para producción: el cron diario de Vercel (`vercel.json`) llama a
+`/api/keepalive`, que lee una fila del catálogo público de recetas con la clave pública.
+
 | Job | Proyecto | Usuario Auth exclusivo |
 | --- | --- | --- |
 | `keepalive-production` | `wejvptpkxlllfpskyisu` | `keepalive-production@example.invalid` |

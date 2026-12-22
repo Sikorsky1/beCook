@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
-import { forgetShoppingUpdateFailures } from "@/lib/data/shopping";
+import { forgetShoppingUpdateFailures } from "@/lib/shopping/updateFailures";
 import { createIdentityStore, type Identity, type IdentityStore } from "@/lib/session/identity";
 import { supabase } from "@/lib/supabase/client";
 

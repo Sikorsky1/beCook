@@ -154,6 +154,14 @@
       "sha256": "c17384d27880f10c3623d1ce42389f1563b4a4d6c57d324fd18346d8a3c45a7f",
       "appliedAt": "2026-10-19",
       "notes": "Conector, sin comentarios. Columna nueva training_weekdays (NULL en todas las filas), CHECK profiles_training_weekdays_chk y profiles_training_types_check con 'cardio', validados; current_food_context() con trainingWeekdays, grants intactos (authenticated EXECUTE)."
+    },
+    {
+      "version": "20261222130149",
+      "name": "rls_initplan_and_function_hardening",
+      "source": "supabase/migrations/20261222090000_rls_initplan_and_function_hardening.sql",
+      "sha256": "78544b1691ac43a2d08e960019f35d4f13a1d5e0e579dbef44e09b2710950c59",
+      "appliedAt": "2026-12-22",
+      "notes": "Conector, sin comentarios. 12 ALTER POLICY con (SELECT auth.uid()) (mismas condiciones), REVOKE de rls_auto_enable() y search_path de set_updated_at(); políticas iguales que en local (md5) y ensure_rls activo."
     }
   ]
 }

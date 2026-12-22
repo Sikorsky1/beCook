@@ -20,17 +20,20 @@ const fraunces = Fraunces({
   weight: ["500", "600", "700"],
 });
 
+// Only for code in the legal texts: downloaded when a page uses it, never preloaded.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
   title: "beCook",
-  description: "Planifica tu menu semanal de forma simple.",
+  description: "Planifica tu menú semanal de forma simple.",
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
+    apple: "/apple-icon.png",
   },
   formatDetection: {
     telephone: false,

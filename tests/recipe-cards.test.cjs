@@ -11,6 +11,7 @@ const root = path.join(__dirname, "..");
 const catalog = {recipes: require("../src/data/nutritionist-recipes.json").recipes.filter(recipe => recipe.id.startsWith("nutri-"))};
 const draft = require("../src/data/recipe-cards/catalog-v1.json");
 const card = require("../src/lib/recipes/card.ts");
+const catalogIdentity = require("../src/lib/recipes/catalogIdentity.ts");
 const {weekToApplyWeekDays} = require("../src/lib/supabase/weeks.ts");
 const {supabaseWeekToWeekDays, weekDaysToSupabaseWeek, withMealRecipe, mealRecipeLink} = require("../src/lib/weekStorage.ts");
 const {linkCatalogRecipes} = require("../src/lib/applyWeek.ts");
@@ -47,11 +48,11 @@ test("card schema: valid content is canonicalised; every invalid shape is reject
 
 test("title key and catalogue identity: exact title only (case and spacing aside), accents and plurals matter", () => {
  assert.equal(card.recipeTitleKey("  Tortilla   de PATATA "), "tortilla de patata");
- assert.equal(card.findCatalogRecipeIdentity(" tortilla  de Patata").catalogKey, "nutri-e41");
- assert.equal(card.findCatalogRecipeIdentity("Tortilla de patatas"), null);
- assert.equal(card.findCatalogRecipeIdentity("Salmon a la plancha"), null);
- assert.equal(card.findCatalogRecipeIdentity("LIBRE"), null);
- assert.equal(card.findCatalogRecipeIdentity("Tortilla de espinacas"), null, "website recipes of the catalogue have no identity yet");
+ assert.equal(catalogIdentity.findCatalogRecipeIdentity(" tortilla  de Patata").catalogKey, "nutri-e41");
+ assert.equal(catalogIdentity.findCatalogRecipeIdentity("Tortilla de patatas"), null);
+ assert.equal(catalogIdentity.findCatalogRecipeIdentity("Salmon a la plancha"), null);
+ assert.equal(catalogIdentity.findCatalogRecipeIdentity("LIBRE"), null);
+ assert.equal(catalogIdentity.findCatalogRecipeIdentity("Tortilla de espinacas"), null, "website recipes of the catalogue have no identity yet");
 });
 
 test("migration inserts exactly the 27 catalogue identities, without any reviewed version", () => {

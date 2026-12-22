@@ -230,7 +230,7 @@ beforeEach(() => {
  account.st.cards.set(LENTEJAS_V, lentejasCard);
  account.st.cards.set(POLLO_V, polloCard);
  repos.configureRemotes(account.remotes);
- shopping.forgetShoppingUpdateFailures();
+ require("../src/lib/shopping/updateFailures.ts").forgetShoppingUpdateFailures();
  ai = {calls: 0, bodies: [], fail: null};
  originalFetch = global.fetch;
  global.fetch = async (url, init) => {

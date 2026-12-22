@@ -272,7 +272,7 @@ let account, restoreDevice, originalFetch, originalGetSession;
 beforeEach(() => {
  account = createShoppingAccount();
  repos.configureRemotes(account.remotes);
- shopping.forgetShoppingUpdateFailures();
+ require("../src/lib/shopping/updateFailures.ts").forgetShoppingUpdateFailures();
  originalFetch = global.fetch;
  global.fetch = async (url, init) => {
   assert.equal(String(url), "/api/generate-shopping-list");

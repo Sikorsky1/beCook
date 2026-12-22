@@ -326,6 +326,8 @@ function CreateMenuPageContent() {
     }
 
     const dataIdentity = { scope: identity.scope, userId: identity.userId };
+    // Everything below is only known in the browser, once the identity is.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHasMounted(true);
 
     // Same rule as /week: the URL decides, then the scoped preference, then today (Madrid).
