@@ -1,0 +1,218 @@
+{
+  "migration": "20261222090000_rls_initplan_and_function_hardening",
+  "supersedes": {
+    "rls": "Same conditions as before; auth.uid() evaluated once per query (initplan).",
+    "rollout": "Independent of the code: any order."
+  },
+  "replaces": {
+    "policies": [
+      {
+        "tablename": "week_days",
+        "policyname": "week_days_delete_own"
+      },
+      {
+        "tablename": "week_days",
+        "policyname": "week_days_insert_own"
+      },
+      {
+        "tablename": "week_days",
+        "policyname": "week_days_select_own"
+      },
+      {
+        "tablename": "week_days",
+        "policyname": "week_days_update_own"
+      },
+      {
+        "tablename": "shopping_lists",
+        "policyname": "shopping_lists_delete_own"
+      },
+      {
+        "tablename": "shopping_lists",
+        "policyname": "shopping_lists_insert_own"
+      },
+      {
+        "tablename": "shopping_lists",
+        "policyname": "shopping_lists_select_own"
+      },
+      {
+        "tablename": "shopping_lists",
+        "policyname": "shopping_lists_update_own"
+      },
+      {
+        "tablename": "shopping_items",
+        "policyname": "shopping_items_delete_own"
+      },
+      {
+        "tablename": "shopping_items",
+        "policyname": "shopping_items_insert_own"
+      },
+      {
+        "tablename": "shopping_items",
+        "policyname": "shopping_items_select_own"
+      },
+      {
+        "tablename": "shopping_items",
+        "policyname": "shopping_items_update_own"
+      }
+    ],
+    "functions": [
+      {
+        "proname": "set_updated_at"
+      }
+    ],
+    "function_grants": [
+      {
+        "routine_name": "rls_auto_enable",
+        "grantee": "PUBLIC"
+      },
+      {
+        "routine_name": "rls_auto_enable",
+        "grantee": "anon"
+      },
+      {
+        "routine_name": "rls_auto_enable",
+        "grantee": "authenticated"
+      }
+    ]
+  },
+  "policies": [
+    {
+      "tablename": "week_days",
+      "policyname": "week_days_delete_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = week_days.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "week_days",
+      "policyname": "week_days_insert_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = week_days.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))"
+    },
+    {
+      "tablename": "week_days",
+      "policyname": "week_days_select_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = week_days.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "week_days",
+      "policyname": "week_days_update_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = week_days.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = week_days.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))"
+    },
+    {
+      "tablename": "shopping_lists",
+      "policyname": "shopping_lists_delete_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = shopping_lists.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "shopping_lists",
+      "policyname": "shopping_lists_insert_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = shopping_lists.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))"
+    },
+    {
+      "tablename": "shopping_lists",
+      "policyname": "shopping_lists_select_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = shopping_lists.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "shopping_lists",
+      "policyname": "shopping_lists_update_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = shopping_lists.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM weeks\n  WHERE ((weeks.id = shopping_lists.week_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))"
+    },
+    {
+      "tablename": "shopping_items",
+      "policyname": "shopping_items_delete_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "DELETE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM (shopping_lists\n     JOIN weeks ON ((weeks.id = shopping_lists.week_id)))\n  WHERE ((shopping_lists.id = shopping_items.shopping_list_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "shopping_items",
+      "policyname": "shopping_items_insert_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "INSERT",
+      "qual": null,
+      "with_check": "(EXISTS ( SELECT 1\n   FROM (shopping_lists\n     JOIN weeks ON ((weeks.id = shopping_lists.week_id)))\n  WHERE ((shopping_lists.id = shopping_items.shopping_list_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))"
+    },
+    {
+      "tablename": "shopping_items",
+      "policyname": "shopping_items_select_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM (shopping_lists\n     JOIN weeks ON ((weeks.id = shopping_lists.week_id)))\n  WHERE ((shopping_lists.id = shopping_items.shopping_list_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": null
+    },
+    {
+      "tablename": "shopping_items",
+      "policyname": "shopping_items_update_own",
+      "permissive": "PERMISSIVE",
+      "roles": [
+        "authenticated"
+      ],
+      "cmd": "UPDATE",
+      "qual": "(EXISTS ( SELECT 1\n   FROM (shopping_lists\n     JOIN weeks ON ((weeks.id = shopping_lists.week_id)))\n  WHERE ((shopping_lists.id = shopping_items.shopping_list_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM (shopping_lists\n     JOIN weeks ON ((weeks.id = shopping_lists.week_id)))\n  WHERE ((shopping_lists.id = shopping_items.shopping_list_id) AND (weeks.user_id = ( SELECT auth.uid() AS uid)))))"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "set_updated_at",
+      "definition": "CREATE OR REPLACE FUNCTION public.set_updated_at()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\nbegin\n  new.updated_at = now();\n  return new;\nend;\n$function$\n"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { isStarchyDish } from "@/lib/menu-generation/carbs";
 import { catalogCardForCheck } from "@/lib/recipes/catalogChecks";
 import { selectedCatalogRecipes } from "@/lib/recipes/selectedCatalog";
 import { blocksAutomaticProposal, checkDish, mentionsDislikedFood, type RestrictionProfile } from "@/lib/recipes/restriction-check";
+import { planDailyMealLabels } from "@/lib/planDailyMealLabels";
 import type { SupermarketCategory } from "@/lib/shoppingList";
 
 // A nutritionist's plan (the Vitalitty PDF and plans written the same way) instead of a weekly
@@ -49,14 +50,7 @@ export type NutritionPlan = {
 
 export type PlanDailyMealKey = "preWorkout" | "postWorkout" | "breakfast" | "midMorning" | "snack" | "bedtime";
 
-export const planDailyMealLabels: Record<PlanDailyMealKey, string> = {
-  preWorkout: "Pre-entreno",
-  postWorkout: "Post-entreno",
-  breakfast: "Desayuno",
-  midMorning: "Media mañana",
-  snack: "Merienda",
-  bedtime: "Antes de dormir",
-};
+export { planDailyMealLabels };
 
 // What one day eats apart from lunch and dinner: the option text and its number (1-based).
 export type PlanDailyMeal = { meal: PlanDailyMealKey; option: number; options: number; text: string };

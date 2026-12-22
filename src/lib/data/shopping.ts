@@ -42,6 +42,7 @@ import {
   type PlannedDish,
 } from "@/lib/shopping/build";
 import { diffShoppingList, discardedAdjustments, type ExistingShoppingRow, type ReconcileSummary } from "@/lib/shopping/reconcile";
+import { failedShoppingUpdates } from "@/lib/shopping/updateFailures";
 import { dailyItemKey, isDailyKey, isManualKey, manualItemKey } from "@/lib/shopping/units";
 import {
   dishOriginsOf,
@@ -905,15 +906,6 @@ function sameFoodContext(first: string | null, second: string) {
 
 // One update per identity and week at a time (the page and «Usar este menú» share it).
 const reconciliations = new Map<string, Promise<ShoppingLoad>>();
-// Updates whose AI call failed (or had no quota) in this session, by identity and week content:
-// opening Compra again does not pay for the same failure; the user asks again with the button.
-const failedUpdates = new Map<string, string>();
-
-// Forgets those failures (another identity, or a fresh start in tests).
-export function forgetShoppingUpdateFailures() {
-  failedUpdates.clear();
-}
-
 const pendingKey = (dish: Pick<PlannedDish, "day" | "meal" | "dish">) => `${slotKey(dish.day, dish.meal)}|${dish.dish}`;
 
 // Brings the week's current list up to date in place (C4): only what changed is added, removed or
@@ -994,8 +986,8 @@ export async function reconcileShoppingList(
       }
 
       const failureKey = `${identity.scope}|${signature}`;
-      if (userAsked) failedUpdates.delete(failureKey);
-      const knownFailure = failedUpdates.get(failureKey) ?? null;
+      if (userAsked) failedShoppingUpdates.delete(failureKey);
+      const knownFailure = failedShoppingUpdates.get(failureKey) ?? null;
       const reuse = withOrigins && sameFoodContext(list.weekSignature, signature) ? activeRows : null;
       const computed = await computeList(identity, isoWeek, days, context?.servings ?? 2, reuse, {
         memo,
@@ -1004,8 +996,8 @@ export async function reconcileShoppingList(
       });
       const failed = computed.pending.length > 0 && (computed.aiError !== null || knownFailure !== null);
       const aiError = failed ? knownFailure ?? aiErrorMessage(computed.aiError) : null;
-      if (failed) failedUpdates.set(failureKey, aiError!);
-      else failedUpdates.delete(failureKey);
+      if (failed) failedShoppingUpdates.set(failureKey, aiError!);
+      else failedShoppingUpdates.delete(failureKey);
 
       // The server could not break the list down (before C4) or the database cannot update a list
       // in place: a new list, as before C4.

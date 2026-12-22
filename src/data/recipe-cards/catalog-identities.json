@@ -1,0 +1,139 @@
+{
+  "recipes": [
+    {
+      "id": "nutri-c10",
+      "name": "Filete de pollo plancha y acelgas rehogadas",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c21",
+      "name": "Albóndigas de pollo y champiñón salteado",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c22",
+      "name": "Pollo asado con batata",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c23",
+      "name": "Pollo al limón",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c24",
+      "name": "Paletilla de cordero al horno con patatas",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c34",
+      "name": "Lentejas estofadas",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c36",
+      "name": "Espaguetis a la boloñesa",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c37",
+      "name": "Espaguetis con gambas y chirlas",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c38",
+      "name": "Espaguetis con brócoli",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c39",
+      "name": "Espaguetis al pesto",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-c52",
+      "name": "Judias verdes con patata y huevo duro",
+      "slot": "lunch"
+    },
+    {
+      "id": "nutri-e5",
+      "name": "Filete de pollo plancha y ensalada (canónigos y tomate)",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e6",
+      "name": "Filete de pavo plancha y ensalada (canónigos y tomate)",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e12",
+      "name": "Tosta de Jamón y aguacate",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e13",
+      "name": "Tosta de Salmón ahumado",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e15",
+      "name": "Tosta de Ventresca con tomate",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e18",
+      "name": "Salmón a la plancha",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e21",
+      "name": "Bacalao plancha con ajos fritos",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e22",
+      "name": "Merluza plancha con ajos fritos",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e24",
+      "name": "Pata de pulpo a la plancha con puré de patata",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e27",
+      "name": "Ensalada de tomates, zanahoria, aguacate y anchoas",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e29",
+      "name": "Espárragos, berenjena, calabacín y zanahoria plancha",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e32",
+      "name": "Ensalada de tomate y queso fresco",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e33",
+      "name": "Alcachofas con jamón",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e34",
+      "name": "Escalibada",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e38",
+      "name": "Revuelto de champiñón, espárragos y jamón",
+      "slot": "dinner"
+    },
+    {
+      "id": "nutri-e41",
+      "name": "Tortilla de patata",
+      "slot": "dinner"
+    }
+  ]
+}

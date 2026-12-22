@@ -85,7 +85,7 @@ function newDevice() { restoreDevice?.(); restoreDevice = useDevice(createDevice
 beforeEach(() => {
  account = createShoppingAccount();
  repos.configureRemotes(account.remotes);
- shopping.forgetShoppingUpdateFailures();
+ require("../src/lib/shopping/updateFailures.ts").forgetShoppingUpdateFailures();
  ai = {calls: 0};
  originalFetch = global.fetch;
  global.fetch = async (url, init) => {

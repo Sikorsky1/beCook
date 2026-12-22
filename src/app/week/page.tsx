@@ -2,12 +2,12 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { DishCard } from "@/components/features/DishCard";
 import { dishCardRestrictions } from "@/lib/recipes/dishCardFlow";
-import { WeekBalance } from "@/components/features/WeekBalance";
 import { type RequestDishIdea, WeekDayCard } from "@/components/features/WeekDayCard";
 import { StickyPageHeader } from "@/components/layout/StickyPageHeader";
 import { AnimatedGroup } from "@/components/motion-primitives/animated-group";
@@ -31,8 +31,7 @@ import {
 } from "@/lib/isoWeek";
 import { resolveApplyWeekAttempt, type ApplyWeekAttempt } from "@/lib/applyWeek";
 import { loadWeekDailyMeals, type DailyMealsDay } from "@/lib/data/dailyMeals";
-import { nextCatalogIdea, requestAiIdea } from "@/lib/dishSubstitution";
-import { planDailyMealLabels } from "@/lib/nutritionPlan";
+import { planDailyMealLabels } from "@/lib/planDailyMealLabels";
 import { foodContextChangeNotice, type WeekFoodContextStatus } from "@/lib/menu-generation/food-context";
 import {
   loadProfile,
@@ -56,6 +55,11 @@ import {
   selectedPositionFor,
   type DaySelection,
 } from "@/lib/weekToday";
+
+// The recipe catalogue and its checks (~400 kB of data) are not needed to paint the week: they come
+// with the summary and with «Otra idea», after the first paint.
+const WeekBalance = dynamic(() => import("@/components/features/WeekBalance").then((module) => module.WeekBalance), { ssr: false });
+const loadDishSubstitution = () => import("@/lib/dishSubstitution");
 
 const dayStrip = [
   { name: "Lunes", initial: "L" },
@@ -374,8 +378,16 @@ function WeekPageContent() {
       }
     : null;
 
+  // «Otra idea» answers at once (and offline): its code is fetched once the week is on screen.
+  const hasWeekDays = weekDays !== null;
+  useEffect(() => {
+    if (!hasWeekDays) return;
+    const timer = window.setTimeout(() => void loadDishSubstitution().catch(() => undefined), 1500);
+    return () => window.clearTimeout(timer);
+  }, [hasWeekDays]);
+
   // «Otra idea»: reviewed catalogue first (free); AI only when the user asks after it runs out.
-  const handleRequestIdea: RequestDishIdea = (dayName, mealKey, rejected, mode, signal) => {
+  const handleRequestIdea: RequestDishIdea = async (dayName, mealKey, rejected, mode, signal) => {
     if (!weekDays) {
       return { status: "error", message: "Carga la semana antes de pedir otra idea." };
     }
@@ -387,13 +399,18 @@ function WeekPageContent() {
     const profile = profileEntry.data;
 
     const slot = { day: dayName, meal: mealKey };
+    const substitution = await loadDishSubstitution().catch(() => null);
+
+    if (!substitution) {
+      return { status: "error", message: "Sin conexión. Inténtalo de nuevo." };
+    }
 
     if (mode === "catalog") {
-      const result = nextCatalogIdea(weekDays, slot, rejected, profile);
+      const result = substitution.nextCatalogIdea(weekDays, slot, rejected, profile);
       return result.status === "catalog_exhausted" && !isSignedIn ? { status: "login_required" } : result;
     }
 
-    return requestAiIdea(weekDays, slot, rejected, profile, signal);
+    return substitution.requestAiIdea(weekDays, slot, rejected, profile, signal);
   };
 
   // Navigation goes through the URL, so the week is shareable and survives a reload.
