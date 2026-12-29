@@ -13,9 +13,10 @@ Respaldo solo para producción: el cron diario de Vercel (`vercel.json`) llama a
 | Job | Proyecto | Usuario Auth exclusivo |
 | --- | --- | --- |
 | `keepalive-production` | `wejvptpkxlllfpskyisu` | `keepalive-production@example.invalid` |
-| `keepalive-preview` | `qdhpdhnpcsfhmygjofqb` | `keepalive-preview@example.invalid` |
 
-Cada job independiente inicia sesión con email/contraseña y hace exactamente un
+El job `keepalive-preview` se retiró el 2026-12-29: ya no hay preproducción en Supabase.
+
+El job inicia sesión con email/contraseña y hace exactamente un
 `GET /rest/v1/weeks?select=id&limit=1`, con `apikey` pública y JWT del usuario.
 Exige HTTP 200, JSON válido y `[]`: estos usuarios no tienen datos de aplicación.
 No hay reintentos automáticos ni redirecciones. Se comprueban dos veces el destino
@@ -39,25 +40,20 @@ estas Repository Variables:
 | `SUPABASE_PROD_URL` | `https://wejvptpkxlllfpskyisu.supabase.co` |
 | `SUPABASE_PROD_PUBLISHABLE_KEY` | Publishable key de producción (`sb_publishable_…`) |
 | `SUPABASE_PROD_KEEPALIVE_EMAIL` | `keepalive-production@example.invalid` |
-| `SUPABASE_PREVIEW_URL` | `https://qdhpdhnpcsfhmygjofqb.supabase.co` |
-| `SUPABASE_PREVIEW_PUBLISHABLE_KEY` | Publishable key de preview (`sb_publishable_…`) |
-| `SUPABASE_PREVIEW_KEEPALIVE_EMAIL` | `keepalive-preview@example.invalid` |
 
-En **Secrets → New repository secret**, configurar únicamente las contraseñas:
+En **Secrets → New repository secret**, configurar únicamente la contraseña:
 
 - `SUPABASE_PROD_KEEPALIVE_PASSWORD`
-- `SUPABASE_PREVIEW_KEEPALIVE_PASSWORD`
 
-Usar contraseñas aleatorias distintas de al menos 32 caracteres, generadas con un
-gestor de contraseñas o CSPRNG. No introducirlas como argumentos de terminal,
+Usar una contraseña aleatoria de al menos 32 caracteres, generada con un
+gestor de contraseñas o CSPRNG. No introducirla como argumentos de terminal,
 commits, documentación, logs ni mensajes. No configurar claves administrativas
 en GitHub para este mecanismo.
 
 Alta manual si no se dispone de acceso administrativo seguro:
 
-1. Abrir Supabase Dashboard y comprobar el Project ID, primero preview y después
-   producción. En **Authentication → Users → Add user → Create new user**, usar
-   el email técnico de la tabla y una contraseña distinta para cada proyecto.
+1. Abrir Supabase Dashboard y comprobar el Project ID. En **Authentication → Users → Add user → Create new user**, usar
+   el email técnico de la tabla y su contraseña.
 2. Activar **Auto Confirm User**: los emails sintéticos no reciben correo. Usar
    creación directa, no invitación ni el formulario de registro de beCook.
 3. No crear datos de aplicación. Antes del alta, revisar que no existan triggers
@@ -69,42 +65,38 @@ Alta manual si no se dispone de acceso administrativo seguro:
 ## Ejecutar y revisar
 
 Después del merge: **Actions → Supabase keepalive → Run workflow → Branch: main**.
-Elegir `preview`, comprobar éxito, repetir con `production`; `both` ejecuta los dos
-jobs independientes. El schedule siempre ejecuta ambos.
 
 ```sh
-gh workflow run supabase-keepalive.yml --ref main -f target=preview
+gh workflow run supabase-keepalive.yml --ref main
 gh run list --workflow supabase-keepalive.yml --limit 10
 gh run view RUN_ID --log
-gh workflow run supabase-keepalive.yml --ref main -f target=production
 ```
 
 Un job correcto muestra `Auth: HTTP 200`, `SELECT weeks: HTTP 200` y `Keepalive OK`.
 No se muestran filas, cabeceras, JWT, refresh token ni contraseña. Los errores
 solo muestran un código HTTP o un mensaje genérico. No activar trazas que vuelquen
-respuestas o credenciales. Revisar los dos jobs: el fallo de uno no impide el otro.
+respuestas o credenciales.
 
 GitHub exige que un workflow exista en la rama por defecto para usar
 `workflow_dispatch`. Para validar su primera publicación antes de la PR, se puede
-autorizar un trigger `push` temporal limitado a la rama aislada, ejecutando primero
-preview y después producción. Retirarlo antes de abrir la PR. El archivo final
+autorizar un trigger `push` temporal limitado a la rama aislada. Retirarlo antes de abrir la PR. El archivo final
 solo debe contener `schedule` y `workflow_dispatch`.
 
 ## Rotar y desactivar
 
 Para rotar: desactivar temporalmente el workflow en **Actions → Supabase keepalive
-→ ⋯ → Disable workflow**. Generar dos contraseñas nuevas distintas, de al menos
-32 caracteres. Actualizarlas mediante la API administrativa de Auth
+→ ⋯ → Disable workflow**. Generar una contraseña nueva de al menos
+32 caracteres. Actualizarla mediante la API administrativa de Auth
 (`auth.admin.updateUserById`), fuera del workflow. Si se usa exclusivamente el
-Dashboard y se ha verificado que las cuentas técnicas siguen sin datos, se pueden
-eliminar y recrear con el mismo correo y **Auto Confirm User**. Cambiarán sus UUID,
+Dashboard y se ha verificado que la cuenta técnica sigue sin datos, se puede
+eliminar y recrear con el mismo correo y **Auto Confirm User**. Cambiará su UUID,
 pero el workflow inicia sesión por correo. No usar recuperación por correo con
 `example.invalid`, ni editar `auth.users` directamente mediante SQL.
 
 En GitHub → **Settings → Secrets and variables → Actions → Secrets**, editar con
-el lápiz cada `SUPABASE_*_KEEPALIVE_PASSWORD` y pulsar **Update secret**. Revocar las
-sesiones anteriores si se conservaron las cuentas y volver a habilitar el workflow.
-Probar primero preview y después producción.
+el lápiz `SUPABASE_PROD_KEEPALIVE_PASSWORD` y pulsar **Update secret**. Revocar las
+sesiones anteriores si se conservó la cuenta y volver a habilitar el workflow.
+Probar con una ejecución manual.
 Los access tokens ya emitidos pueden seguir válidos hasta su expiración.
 Si se rota una publishable key, actualizar la Variable del mismo proyecto.
 
@@ -137,7 +129,7 @@ Validación inicial del 30-09-2026, con trigger temporal `push` autorizado:
 - Gitleaks 8.30.1 sin hallazgos en el índice final y en los logs; actionlint 1.7.12
   sin errores. Trece comprobaciones locales del script pasaron sin red.
 
-El script y las variables de ambos jobs son los validados. En la versión final
+El script y las variables son los validados entonces. En la versión final
 solo se retiran el trigger temporal y sus condiciones; no se modifica el ping.
 Los intentos iniciales fallaron por contraseña corta antes de enviar peticiones;
 se recrearon las cuentas y actualizaron los Secrets antes de las pruebas correctas.

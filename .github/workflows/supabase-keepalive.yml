@@ -4,20 +4,12 @@ on:
   schedule:
     - cron: '17 6,14,22 * * *'
   workflow_dispatch:
-    inputs:
-      target:
-        description: Project to ping
-        required: true
-        default: both
-        type: choice
-        options: [both, preview, production]
 
 permissions:
   contents: read
 
 jobs:
   keepalive-production:
-    if: github.event_name == 'schedule' || inputs.target == 'both' || inputs.target == 'production'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     env:
@@ -27,7 +19,7 @@ jobs:
       SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PROD_PUBLISHABLE_KEY }}
       KEEPALIVE_EMAIL: ${{ vars.SUPABASE_PROD_KEEPALIVE_EMAIL }}
       KEEPALIVE_PASSWORD: ${{ secrets.SUPABASE_PROD_KEEPALIVE_PASSWORD }}
-    steps: &keepalive-steps
+    steps:
       - name: Authenticate and SELECT one week under RLS
         shell: python3 {0}
         run: |
@@ -41,7 +33,6 @@ jobs:
           # No SDK, retries, redirects, checkout, response dumps or token outputs.
           PROJECTS = {
               "production": ("wejvptpkxlllfpskyisu", "keepalive-production@example.invalid"),
-              "preview": ("qdhpdhnpcsfhmygjofqb", "keepalive-preview@example.invalid"),
           }
 
           class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -123,16 +114,3 @@ jobs:
               # Never log exceptions, bodies, headers, passwords or JWTs.
               print("Keepalive failed: configuration, network or response validation", file=sys.stderr)
               sys.exit(1)
-
-  keepalive-preview:
-    if: github.event_name == 'schedule' || inputs.target == 'both' || inputs.target == 'preview'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    env:
-      KEEPALIVE_TARGET: preview
-      EXPECTED_PROJECT_ID: qdhpdhnpcsfhmygjofqb
-      SUPABASE_URL: ${{ vars.SUPABASE_PREVIEW_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PREVIEW_PUBLISHABLE_KEY }}
-      KEEPALIVE_EMAIL: ${{ vars.SUPABASE_PREVIEW_KEEPALIVE_EMAIL }}
-      KEEPALIVE_PASSWORD: ${{ secrets.SUPABASE_PREVIEW_KEEPALIVE_PASSWORD }}
-    steps: *keepalive-steps
